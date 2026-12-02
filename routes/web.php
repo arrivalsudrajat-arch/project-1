@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminEmployeeController;
+use App\Http\Controllers\AdminRequestController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\KaryawanDashboardController;
+use App\Http\Controllers\KaryawanRequestController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -54,11 +56,18 @@ Route::middleware('auth')->group(function () {
             Route::put('/employees/{user}', [AdminEmployeeController::class, 'update'])->name('admin.employees.update');
             Route::patch('/employees/{user}/toggle-status', [AdminEmployeeController::class, 'toggleStatus'])->name('admin.employees.toggle-status');
             Route::delete('/employees/{user}', [AdminEmployeeController::class, 'destroy'])->name('admin.employees.destroy');
+
+            Route::get('/requests', [AdminRequestController::class, 'index'])->name('admin.requests.index');
+            Route::post('/requests/{scheduleRequest}/approve', [AdminRequestController::class, 'approve'])->name('admin.requests.approve');
+            Route::post('/requests/{scheduleRequest}/reject', [AdminRequestController::class, 'reject'])->name('admin.requests.reject');
         });
 
     Route::middleware('role:karyawan,admin')
         ->prefix('karyawan')
         ->group(function () {
             Route::get('/dashboard', [KaryawanDashboardController::class, 'index'])->name('karyawan.dashboard');
+            Route::get('/requests', [KaryawanRequestController::class, 'index'])->name('karyawan.requests.index');
+            Route::post('/requests/shift-swap', [KaryawanRequestController::class, 'storeShiftSwap'])->name('karyawan.requests.shift-swap');
+            Route::post('/requests/leave', [KaryawanRequestController::class, 'storeLeave'])->name('karyawan.requests.leave');
         });
 });

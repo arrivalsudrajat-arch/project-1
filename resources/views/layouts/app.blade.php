@@ -126,6 +126,14 @@
                             </svg>
                             <span>CRUD Karyawan &amp; Status</span>
                         </a>
+
+                        <a href="{{ route('admin.requests.index') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('admin.requests.*') ? 'bg-crimson-600 text-white shadow-md shadow-crimson-950/50' : 'text-zinc-300 hover:bg-charcoal-800 hover:text-white' }}">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                            </svg>
+                            <span>Tukar Shift &amp; Cuti (Admin)</span>
+                        </a>
                     @endif
 
                     <a href="{{ route('karyawan.dashboard') }}"
@@ -135,6 +143,14 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
                         </svg>
                         <span>Persentase ON / OFF (1 Tahun)</span>
+                    </a>
+
+                    <a href="{{ route('karyawan.requests.index') }}"
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('karyawan.requests.*') ? 'bg-crimson-600 text-white shadow-md shadow-crimson-950/50' : 'text-zinc-300 hover:bg-charcoal-800 hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <span>Ajukan Tukar Shift / Cuti</span>
                     </a>
                 @endauth
 
