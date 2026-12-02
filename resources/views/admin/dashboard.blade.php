@@ -43,7 +43,7 @@
             </div>
             <p class="mt-2 text-3xl font-extrabold text-white">{{ $kpis['on_today'] }} <span class="text-sm font-medium text-zinc-400">Orang</span></p>
             <p class="mt-1.5 text-xs font-mono text-zinc-300">
-                Shift 1: <strong class="text-white">{{ $kpis['shift1_today'] }}</strong> • Shift 2: <strong class="text-white">{{ $kpis['shift2_today'] }}</strong>
+                S1 (06–18): <strong class="text-white">{{ $kpis['shift1_today'] }}/3</strong> • S2 (18–06): <strong class="text-white">{{ $kpis['shift2_today'] }}/3</strong>
             </p>
         </div>
 
@@ -105,12 +105,12 @@
                     <span class="font-mono font-bold text-white">2 Minggu (14 Hari)</span>
                 </div>
                 <div class="p-3.5 rounded-xl bg-obsidian border border-charcoal-800 flex items-center justify-between">
-                    <span class="text-zinc-300">Shift per Hari</span>
-                    <span class="font-mono font-bold text-white">2 Shift (12 Jam/Shift)</span>
+                    <span class="text-zinc-300">Shift 1 (12 Jam)</span>
+                    <span class="font-mono font-bold text-white">06:00 – 18:00 (Maks 3 Org)</span>
                 </div>
                 <div class="p-3.5 rounded-xl bg-obsidian border border-charcoal-800 flex items-center justify-between">
-                    <span class="text-zinc-300">Kebutuhan per Shift</span>
-                    <span class="font-mono font-bold text-white">3 Orang / Shift</span>
+                    <span class="text-zinc-300">Shift 2 (12 Jam)</span>
+                    <span class="font-mono font-bold text-white">18:00 – 06:00 (Maks 3 Org)</span>
                 </div>
             </div>
 
@@ -135,8 +135,8 @@
                 <select name="shift"
                         class="px-3 py-2 rounded-lg bg-obsidian border border-charcoal-700 text-xs text-white focus:outline-none focus:border-crimson-500">
                     <option value="">Semua Shift</option>
-                    <option value="shift_1" {{ $shift === 'shift_1' ? 'selected' : '' }}>Shift 1 (Pagi)</option>
-                    <option value="shift_2" {{ $shift === 'shift_2' ? 'selected' : '' }}>Shift 2 (Malam)</option>
+                    <option value="shift_1" {{ $shift === 'shift_1' ? 'selected' : '' }}>Shift 1 (06:00–18:00)</option>
+                    <option value="shift_2" {{ $shift === 'shift_2' ? 'selected' : '' }}>Shift 2 (18:00–06:00)</option>
                 </select>
                 <button type="submit" class="px-4 py-2 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-xs font-bold text-white transition">
                     Filter
@@ -178,7 +178,7 @@
                             </td>
                             <td class="px-4 py-4 font-mono text-xs text-zinc-300">
                                 <span class="text-white font-semibold">{{ $emp->crew_group ?? '-' }}</span>
-                                <span class="block text-zinc-400">{{ $emp->shift_code === 'shift_2' ? 'Shift 2 (Malam)' : 'Shift 1 (Pagi)' }}</span>
+                                <span class="block text-zinc-400">{{ $emp->shift_code === 'shift_2' ? 'Shift 2 (18:00–06:00)' : 'Shift 1 (06:00–18:00)' }}</span>
                             </td>
                             <td class="px-4 py-4">
                                 @if($row['today_status'] === 'ON')

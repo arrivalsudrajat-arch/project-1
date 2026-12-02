@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\ShiftQuotaExceededException;
 use App\Models\CrewSchedule;
 use App\Models\User;
 use Carbon\Carbon;
@@ -21,10 +22,34 @@ class RotationScheduleService
 
     public const CREW_PER_SHIFT = 3;
 
+    public const SHIFT_1_HOURS = '06:00 - 18:00';
+
+    public const SHIFT_2_HOURS = '18:00 - 06:00';
+
+    public static function shiftLabel(string|int|null $shift): string
+    {
+        return match ($shift) {
+            1, '1', 'shift_1' => 'Shift 1 (' . self::SHIFT_1_HOURS . ')',
+            2, '2', 'shift_2' => 'Shift 2 (' . self::SHIFT_2_HOURS . ')',
+            default => 'Non-Shift',
+        };
+    }
+
+    public static function shiftHours(string|int|null $shift): string
+    {
+        return match ($shift) {
+            1, '1', 'shift_1' => self::SHIFT_1_HOURS,
+            2, '2', 'shift_2' => self::SHIFT_2_HOURS,
+            default => '-',
+        };
+    }
+
     /**
-     * Generate 1 year of 4-week ON / 2-week OFF schedule records for a user.
+     * Build 1-year schedule rows for a user without persisting.
+     *
+     * @return array<int, array<string, mixed>>
      */
-    public function generateYearScheduleForUser(User $user, int $year): void
+    public function buildYearScheduleRows(User $user, int $year): array
     {
         $anchorDate = $user->rotation_start_date
             ? Carbon::parse($user->rotation_start_date)->startOfDay()
@@ -38,7 +63,6 @@ class RotationScheduleService
         $rows = [];
         foreach (CarbonPeriod::create($startOfYear, $endOfYear) as $date) {
             $diffDays = $anchorDate->diffInDays($date, false);
-            // Positive modulo for dates prior to anchorDate
             $cycleDay = (($diffDays % self::CYCLE_DAYS) + self::CYCLE_DAYS) % self::CYCLE_DAYS;
             $isOn = $cycleDay < self::ON_DAYS;
             $cycleWeek = (int) floor($cycleDay / 7) + 1;
@@ -49,11 +73,112 @@ class RotationScheduleService
                 'status' => $isOn ? CrewSchedule::STATUS_ON : CrewSchedule::STATUS_OFF,
                 'shift_number' => $isOn ? $shiftNumber : null,
                 'cycle_week' => $cycleWeek,
-                'notes' => $isOn ? "Week {$cycleWeek} ON (Shift {$shiftNumber})" : "Week {$cycleWeek} OFF (Rest)",
+                'notes' => $isOn
+                    ? "Week {$cycleWeek} ON (Shift {$shiftNumber} • " . self::shiftHours($shiftNumber) . ')'
+                    : "Week {$cycleWeek} OFF (Rest)",
                 'created_at' => $now,
                 'updated_at' => $now,
             ];
         }
+
+        return $rows;
+    }
+
+    /**
+     * Validate that a proposed 1-year schedule does not exceed 3 active crew per shift per day.
+     *
+     * @throws ShiftQuotaExceededException
+     */
+    public function validateYearQuotaForProposedSchedule(
+        int $year,
+        string $shiftCode,
+        string $rotationStartDate,
+        ?int $excludeUserId = null
+    ): void {
+        $shiftNumber = $shiftCode === 'shift_2' ? 2 : 1;
+        $anchorDate = Carbon::parse($rotationStartDate)->startOfDay();
+        $startOfYear = Carbon::create($year, 1, 1)->startOfDay();
+        $endOfYear = Carbon::create($year, 12, 31)->startOfDay();
+
+        $existingCounts = CrewSchedule::query()
+            ->whereBetween('schedule_date', [$startOfYear->toDateString(), $endOfYear->toDateString()])
+            ->where('status', CrewSchedule::STATUS_ON)
+            ->where('shift_number', $shiftNumber)
+            ->when($excludeUserId !== null, fn ($q) => $q->where('user_id', '!=', $excludeUserId))
+            ->whereHas('user', fn ($q) => $q->where('is_active', true)->where('role', User::ROLE_KARYAWAN))
+            ->groupBy('schedule_date')
+            ->selectRaw('schedule_date, COUNT(*) as total')
+            ->pluck('total', 'schedule_date');
+
+        $conflicts = [];
+        foreach (CarbonPeriod::create($startOfYear, $endOfYear) as $date) {
+            $diffDays = $anchorDate->diffInDays($date, false);
+            $cycleDay = (($diffDays % self::CYCLE_DAYS) + self::CYCLE_DAYS) % self::CYCLE_DAYS;
+            if ($cycleDay >= self::ON_DAYS) {
+                continue;
+            }
+
+            $dateStr = $date->toDateString();
+            $currentCount = (int) ($existingCounts[$dateStr] ?? 0);
+            if ($currentCount >= self::CREW_PER_SHIFT) {
+                $conflicts[] = "{$dateStr} ({$currentCount}/" . self::CREW_PER_SHIFT . ' terisi)';
+                if (count($conflicts) >= 5) {
+                    break;
+                }
+            }
+        }
+
+        if ($conflicts !== []) {
+            $shiftText = self::shiftLabel($shiftNumber);
+            $preview = implode(', ', $conflicts);
+            throw new ShiftQuotaExceededException(
+                "Kuota {$shiftText} maksimal " . self::CREW_PER_SHIFT . " orang/shift sudah penuh pada tanggal: {$preview}. Silakan pilih shift lain atau ubah tanggal Start ON.",
+                $conflicts
+            );
+        }
+    }
+
+    /**
+     * Validate single-date shift quota (max 3 active crew per shift).
+     *
+     * @throws ShiftQuotaExceededException
+     */
+    public function validateSingleDateQuota(string $date, int $shiftNumber, ?int $excludeUserId = null): void
+    {
+        $currentCount = CrewSchedule::query()
+            ->where('schedule_date', $date)
+            ->where('status', CrewSchedule::STATUS_ON)
+            ->where('shift_number', $shiftNumber)
+            ->when($excludeUserId !== null, fn ($q) => $q->where('user_id', '!=', $excludeUserId))
+            ->whereHas('user', fn ($q) => $q->where('is_active', true)->where('role', User::ROLE_KARYAWAN))
+            ->count();
+
+        if ($currentCount >= self::CREW_PER_SHIFT) {
+            $shiftText = self::shiftLabel($shiftNumber);
+            throw new ShiftQuotaExceededException(
+                "Kuota {$shiftText} pada tanggal {$date} sudah penuh ({$currentCount}/" . self::CREW_PER_SHIFT . ' orang).',
+                ["{$date} ({$currentCount}/" . self::CREW_PER_SHIFT . ')']
+            );
+        }
+    }
+
+    /**
+     * Generate 1 year of 4-week ON / 2-week OFF schedule records for a user.
+     *
+     * @throws ShiftQuotaExceededException
+     */
+    public function generateYearScheduleForUser(User $user, int $year, bool $enforceQuota = false): void
+    {
+        if ($enforceQuota && $user->is_active && $user->isKaryawan()) {
+            $this->validateYearQuotaForProposedSchedule(
+                $year,
+                $user->shift_code ?? 'shift_1',
+                $user->rotation_start_date?->toDateString() ?? Carbon::create($year, 1, 1)->toDateString(),
+                $user->id
+            );
+        }
+
+        $rows = $this->buildYearScheduleRows($user, $year);
 
         DB::transaction(function () use ($rows) {
             foreach (array_chunk($rows, 150) as $chunk) {
@@ -64,6 +189,35 @@ class RotationScheduleService
                 );
             }
         });
+    }
+
+    /**
+     * Get shift quota coverage for a specific date.
+     *
+     * @return array<string, mixed>
+     */
+    public function getDailyShiftCoverage(string $date): array
+    {
+        $records = CrewSchedule::query()
+            ->with('user')
+            ->where('schedule_date', $date)
+            ->whereHas('user', fn ($q) => $q->where('is_active', true)->where('role', User::ROLE_KARYAWAN))
+            ->get();
+
+        $shift1 = $records->where('status', CrewSchedule::STATUS_ON)->where('shift_number', 1)->values();
+        $shift2 = $records->where('status', CrewSchedule::STATUS_ON)->where('shift_number', 2)->values();
+        $off = $records->where('status', CrewSchedule::STATUS_OFF)->values();
+
+        return [
+            'date' => $date,
+            'max_per_shift' => self::CREW_PER_SHIFT,
+            'shift_1_count' => $shift1->count(),
+            'shift_2_count' => $shift2->count(),
+            'off_count' => $off->count(),
+            'shift_1_crew' => $shift1,
+            'shift_2_crew' => $shift2,
+            'off_crew' => $off,
+        ];
     }
 
     /**
@@ -206,7 +360,6 @@ class RotationScheduleService
             $query->whereHas('user', fn ($q) => $q->where('role', User::ROLE_KARYAWAN));
         }
 
-        // SQLite compatible month extraction via strftime('%m', schedule_date)
         $rows = $query->selectRaw("
             CAST(strftime('%m', schedule_date) AS INTEGER) as month_num,
             SUM(CASE WHEN status = 'ON' THEN 1 ELSE 0 END) as on_days,
@@ -242,16 +395,17 @@ class RotationScheduleService
     }
 
     /**
-     * Generate 1-year 4-week ON / 2-week OFF schedule for all karyawan.
+     * Generate 1-year 4-week ON / 2-week OFF schedule for all active karyawan.
      */
     public function generateYearScheduleForAllCrew(int $year): int
     {
         $crew = User::query()
             ->where('role', User::ROLE_KARYAWAN)
+            ->where('is_active', true)
             ->get();
 
         foreach ($crew as $user) {
-            $this->generateYearScheduleForUser($user, $year);
+            $this->generateYearScheduleForUser($user, $year, false);
         }
 
         return $crew->count();

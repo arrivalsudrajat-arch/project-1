@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminEmployeeController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\KaryawanDashboardController;
@@ -43,6 +44,16 @@ Route::middleware('auth')->group(function () {
             Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
             Route::post('/schedules/generate', [AdminDashboardController::class, 'generateYear'])->name('admin.schedules.generate');
             Route::get('/employees/{user}/schedule', [AdminDashboardController::class, 'showEmployeeSchedule'])->name('admin.employees.schedule');
+            Route::patch('/employees/{user}/start-date', [AdminDashboardController::class, 'updateEmployeeStartDate'])->name('admin.employees.start-date');
+            Route::patch('/employees/{user}/schedule-day', [AdminDashboardController::class, 'updateScheduleDay'])->name('admin.employees.schedule-day');
+
+            Route::get('/employees', [AdminEmployeeController::class, 'index'])->name('admin.employees.index');
+            Route::get('/employees/create', [AdminEmployeeController::class, 'create'])->name('admin.employees.create');
+            Route::post('/employees', [AdminEmployeeController::class, 'store'])->name('admin.employees.store');
+            Route::get('/employees/{user}/edit', [AdminEmployeeController::class, 'edit'])->name('admin.employees.edit');
+            Route::put('/employees/{user}', [AdminEmployeeController::class, 'update'])->name('admin.employees.update');
+            Route::patch('/employees/{user}/toggle-status', [AdminEmployeeController::class, 'toggleStatus'])->name('admin.employees.toggle-status');
+            Route::delete('/employees/{user}', [AdminEmployeeController::class, 'destroy'])->name('admin.employees.destroy');
         });
 
     Route::middleware('role:karyawan,admin')

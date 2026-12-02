@@ -34,10 +34,10 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Seed 9 Field Crew across 3 staggered 4-week ON / 2-week OFF groups
-        // Every day: 2 groups ON (6 crew) -> 3 on Shift 1, 3 on Shift 2; 1 group OFF (3 crew)
+        // 2. Seed 8 Field Crew across 3 staggered 4-week ON / 2-week OFF groups
+        // Shift 1 (06:00 - 18:00) & Shift 2 (18:00 - 06:00) never exceed 3 active crew/shift
         $crewRoster = [
-            // Group A (Anchor Jan 1)
+            // Group A (Anchor Jan 1): 2 Shift 1, 1 Shift 2
             [
                 'employee_code' => 'CRW-001',
                 'name' => 'Budi Santoso',
@@ -66,7 +66,7 @@ class DatabaseSeeder extends Seeder
                 'rotation_start_date' => "{$year}-01-01",
             ],
 
-            // Group B (Anchor Jan 15 — staggered +14 days)
+            // Group B (Anchor Jan 15 — staggered +14 days): 1 Shift 1, 2 Shift 2
             [
                 'employee_code' => 'CRW-004',
                 'name' => 'Reza Mahendra',
@@ -95,7 +95,7 @@ class DatabaseSeeder extends Seeder
                 'rotation_start_date' => "{$year}-01-15",
             ],
 
-            // Group C (Anchor Jan 29 — staggered +28 days)
+            // Group C (Anchor Jan 29 — staggered +28 days): 1 Shift 1, 1 Shift 2
             [
                 'employee_code' => 'CRW-007',
                 'name' => 'Taufik Hidayat',
@@ -114,15 +114,6 @@ class DatabaseSeeder extends Seeder
                 'crew_group' => 'Group C',
                 'rotation_start_date' => "{$year}-01-29",
             ],
-            [
-                'employee_code' => 'CRW-009',
-                'name' => 'Ilham Ramadhan',
-                'email' => 'ilham.ramadhan@crewrot.id',
-                'position' => 'Crew Logistik Lapangan',
-                'shift_code' => 'shift_2',
-                'crew_group' => 'Group C',
-                'rotation_start_date' => "{$year}-01-29",
-            ],
         ];
 
         foreach ($crewRoster as $crewData) {
@@ -135,7 +126,7 @@ class DatabaseSeeder extends Seeder
                 ])
             );
 
-            $rotationService->generateYearScheduleForUser($user, $year);
+            $rotationService->generateYearScheduleForUser($user, $year, false);
         }
     }
 }

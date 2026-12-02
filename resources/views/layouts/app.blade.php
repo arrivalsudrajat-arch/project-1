@@ -70,7 +70,7 @@
                     </div>
                 </a>
                 <span class="px-2 py-0.5 text-[10px] font-mono uppercase rounded bg-charcoal-800 text-zinc-300 border border-charcoal-700">
-                    Sprint 1
+                    Sprint 2
                 </span>
             </div>
 
@@ -99,7 +99,7 @@
                             @endif
                             @if(auth()->user()->shift_code)
                                 <span class="px-2 py-0.5 rounded bg-charcoal-800 border border-charcoal-700">
-                                    {{ auth()->user()->shift_code === 'shift_1' ? 'Shift 1 (Pagi)' : 'Shift 2 (Malam)' }}
+                                    {{ auth()->user()->shift_code === 'shift_1' ? 'Shift 1 (06:00–18:00)' : 'Shift 2 (18:00–06:00)' }}
                                 </span>
                             @endif
                         </div>
@@ -117,6 +117,14 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
                             </svg>
                             <span>Dashboard Admin</span>
+                        </a>
+
+                        <a href="{{ route('admin.employees.index') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition {{ request()->routeIs('admin.employees.*') ? 'bg-crimson-600 text-white shadow-md shadow-crimson-950/50' : 'text-zinc-300 hover:bg-charcoal-800 hover:text-white' }}">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span>CRUD Karyawan &amp; Status</span>
                         </a>
                     @endif
 
@@ -147,8 +155,9 @@
                 <ul class="text-xs text-zinc-300 space-y-1 font-mono">
                     <li class="flex justify-between"><span>Siklus ON:</span><span class="text-white font-semibold">4 Minggu (28h)</span></li>
                     <li class="flex justify-between"><span>Siklus OFF:</span><span class="text-white font-semibold">2 Minggu (14h)</span></li>
-                    <li class="flex justify-between"><span>Shift / Hari:</span><span class="text-white font-semibold">2 Shift</span></li>
-                    <li class="flex justify-between"><span>Crew / Shift:</span><span class="text-white font-semibold">3 Orang</span></li>
+                    <li class="flex justify-between"><span>Shift 1 (12j):</span><span class="text-white font-semibold">06:00 – 18:00</span></li>
+                    <li class="flex justify-between"><span>Shift 2 (12j):</span><span class="text-white font-semibold">18:00 – 06:00</span></li>
+                    <li class="flex justify-between"><span>Kuota / Shift:</span><span class="text-white font-semibold">Maks 3 Orang</span></li>
                 </ul>
             </div>
 

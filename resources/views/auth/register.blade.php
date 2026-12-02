@@ -78,8 +78,8 @@
                 <label for="shift_code" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Shift Penugasan</label>
                 <select id="shift_code" name="shift_code"
                         class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian border border-charcoal-700 text-white text-sm focus:outline-none focus:border-crimson-500 transition">
-                    <option value="shift_1" {{ old('shift_code') === 'shift_1' ? 'selected' : '' }}>Shift 1 (07:00 - 19:00)</option>
-                    <option value="shift_2" {{ old('shift_code') === 'shift_2' ? 'selected' : '' }}>Shift 2 (19:00 - 07:00)</option>
+                    <option value="shift_1" {{ old('shift_code') === 'shift_1' ? 'selected' : '' }}>Shift 1 (06:00 - 18:00)</option>
+                    <option value="shift_2" {{ old('shift_code') === 'shift_2' ? 'selected' : '' }}>Shift 2 (18:00 - 06:00)</option>
                 </select>
             </div>
         </div>
