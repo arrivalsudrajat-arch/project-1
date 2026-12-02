@@ -18,6 +18,8 @@ Route::get('/', function () {
     return redirect()->route('login');
 })->name('home');
 
+Route::view('/mockup', 'mockup.index')->name('mockup');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'authenticate'])->name('login.attempt');
