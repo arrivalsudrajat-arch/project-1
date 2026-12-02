@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminEmployeeController;
+use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AdminRequestController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -60,12 +61,18 @@ Route::middleware('auth')->group(function () {
             Route::get('/requests', [AdminRequestController::class, 'index'])->name('admin.requests.index');
             Route::post('/requests/{scheduleRequest}/approve', [AdminRequestController::class, 'approve'])->name('admin.requests.approve');
             Route::post('/requests/{scheduleRequest}/reject', [AdminRequestController::class, 'reject'])->name('admin.requests.reject');
+
+            Route::get('/reports', [AdminReportController::class, 'index'])->name('admin.reports.index');
+            Route::get('/reports/export-csv', [AdminReportController::class, 'exportDailyCsv'])->name('admin.reports.export-csv');
+            Route::get('/reports/export-summary-csv', [AdminReportController::class, 'exportSummaryCsv'])->name('admin.reports.export-summary-csv');
+            Route::get('/reports/print', [AdminReportController::class, 'printReport'])->name('admin.reports.print');
         });
 
     Route::middleware('role:karyawan,admin')
         ->prefix('karyawan')
         ->group(function () {
             Route::get('/dashboard', [KaryawanDashboardController::class, 'index'])->name('karyawan.dashboard');
+            Route::get('/export-csv', [AdminReportController::class, 'exportDailyCsv'])->name('karyawan.reports.export-csv');
             Route::get('/requests', [KaryawanRequestController::class, 'index'])->name('karyawan.requests.index');
             Route::post('/requests/shift-swap', [KaryawanRequestController::class, 'storeShiftSwap'])->name('karyawan.requests.shift-swap');
             Route::post('/requests/leave', [KaryawanRequestController::class, 'storeLeave'])->name('karyawan.requests.leave');
