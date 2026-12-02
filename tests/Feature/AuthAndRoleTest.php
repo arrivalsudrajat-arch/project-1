@@ -95,4 +95,11 @@ class AuthAndRoleTest extends TestCase
         $this->actingAs($admin)->get('/admin/dashboard')->assertOk();
         $this->actingAs($admin)->get('/karyawan/dashboard')->assertOk();
     }
+
+    public function test_auth_pages_and_ui_mockup_render_successfully(): void
+    {
+        $this->get('/login')->assertOk()->assertSee('Masuk ke Akun Anda');
+        $this->get('/register')->assertOk()->assertSee('Buat Akun CrewRot');
+        $this->get('/mockup')->assertOk()->assertSee('Palet Warna Resmi Aplikasi');
+    }
 }
