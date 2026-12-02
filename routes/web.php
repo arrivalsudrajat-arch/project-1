@@ -41,6 +41,8 @@ Route::middleware('auth')->group(function () {
         ->prefix('admin')
         ->group(function () {
             Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+            Route::post('/schedules/generate', [AdminDashboardController::class, 'generateYear'])->name('admin.schedules.generate');
+            Route::get('/employees/{user}/schedule', [AdminDashboardController::class, 'showEmployeeSchedule'])->name('admin.employees.schedule');
         });
 
     Route::middleware('role:karyawan,admin')
