@@ -5,6 +5,10 @@
 @section('page_subtitle', "Ringkasan jadwal rotasi pribadi & seluruh karyawan tahun {$year}")
 
 @section('header_actions')
+    <a href="{{ route('karyawan.reports.export-csv', ['year' => $year]) }}"
+       class="px-3.5 py-2 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-xs font-bold text-white transition">
+        ⬇ Ekspor Jadwal Saya (CSV)
+    </a>
     <form method="GET" action="{{ route('karyawan.dashboard') }}" class="flex items-center gap-2">
         <select name="year" onchange="this.form.submit()"
                 class="px-3 py-2 rounded-lg bg-obsidian border border-charcoal-700 text-xs font-mono text-white focus:outline-none focus:border-crimson-500">
