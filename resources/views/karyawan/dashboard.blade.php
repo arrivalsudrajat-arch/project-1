@@ -75,9 +75,9 @@
                     <strong class="text-white font-mono">{{ auth()->user()->crew_group ?? 'N/A (Admin)' }}</strong>
                 </div>
                 <div class="p-3 rounded-lg bg-obsidian border border-charcoal-800">
-                    <span class="text-zinc-400 block">Shift Penugasan</span>
+                    <span class="text-zinc-400 block">Shift Penugasan (12 Jam)</span>
                     <strong class="text-white font-mono">
-                        {{ auth()->user()->shift_code === 'shift_2' ? 'Shift 2 (19:00–07:00)' : (auth()->user()->shift_code === 'shift_1' ? 'Shift 1 (07:00–19:00)' : 'Non-Shift') }}
+                        {{ auth()->user()->shift_code === 'shift_2' ? 'Shift 2 (18:00–06:00)' : (auth()->user()->shift_code === 'shift_1' ? 'Shift 1 (06:00–18:00)' : 'Non-Shift') }}
                     </strong>
                 </div>
                 <div class="p-3 rounded-lg bg-obsidian border border-charcoal-800">
