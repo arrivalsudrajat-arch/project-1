@@ -14,17 +14,19 @@ class KaryawanDashboardController extends Controller
 
     public function index(Request $request): View
     {
-        $year = (int) $request->integer('year', (int) now()->year);
+        $year = max(2024, min(2030, (int) $request->integer('year', (int) now()->year)));
         $user = $request->user();
 
         $mySummary = $this->rotationService->getYearlySummaryForUser($user, $year);
         $myMonthlyBreakdown = $this->rotationService->getMonthlyBreakdown($year, $user->id);
+        $myCalendar = $this->rotationService->getEmployeeMonthlyCalendar($user, $year);
         $allEmployees = $this->rotationService->getAllEmployeesYearlySummary($year);
 
         return view('karyawan.dashboard', [
             'year' => $year,
             'mySummary' => $mySummary,
             'myMonthlyBreakdown' => $myMonthlyBreakdown,
+            'myCalendar' => $myCalendar,
             'allEmployees' => $allEmployees,
         ]);
     }

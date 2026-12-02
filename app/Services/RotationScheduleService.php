@@ -240,4 +240,67 @@ class RotationScheduleService
 
         return $result;
     }
+
+    /**
+     * Generate 1-year 4-week ON / 2-week OFF schedule for all karyawan.
+     */
+    public function generateYearScheduleForAllCrew(int $year): int
+    {
+        $crew = User::query()
+            ->where('role', User::ROLE_KARYAWAN)
+            ->get();
+
+        foreach ($crew as $user) {
+            $this->generateYearScheduleForUser($user, $year);
+        }
+
+        return $crew->count();
+    }
+
+    /**
+     * Get 12-month daily ON/OFF schedule calendar for a user.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getEmployeeMonthlyCalendar(User $user, int $year): array
+    {
+        $start = Carbon::create($year, 1, 1)->toDateString();
+        $end = Carbon::create($year, 12, 31)->toDateString();
+
+        $schedules = CrewSchedule::query()
+            ->where('user_id', $user->id)
+            ->whereBetween('schedule_date', [$start, $end])
+            ->orderBy('schedule_date')
+            ->get()
+            ->groupBy(fn (CrewSchedule $item) => (int) $item->schedule_date->month);
+
+        $monthNames = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+
+        $calendar = [];
+        foreach ($monthNames as $monthNum => $monthName) {
+            $days = $schedules->get($monthNum, collect());
+            $onCount = $days->where('status', CrewSchedule::STATUS_ON)->count();
+            $offCount = $days->where('status', CrewSchedule::STATUS_OFF)->count();
+
+            $calendar[] = [
+                'month' => $monthNum,
+                'name' => $monthName,
+                'on_days' => $onCount,
+                'off_days' => $offCount,
+                'days' => $days->map(fn (CrewSchedule $d) => [
+                    'date' => $d->schedule_date->toDateString(),
+                    'day' => $d->schedule_date->day,
+                    'status' => $d->status,
+                    'shift_number' => $d->shift_number,
+                    'cycle_week' => $d->cycle_week,
+                ])->values()->all(),
+            ];
+        }
+
+        return $calendar;
+    }
 }
